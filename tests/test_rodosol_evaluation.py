@@ -2,10 +2,30 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.evaluate_rodosol import iou, load_entries, read_annotation
+import numpy as np
+
+from scripts.evaluate_rodosol import iou, load_entries, read_annotation, recognize_two_line
 
 
 class RodoSolEvaluationTests(unittest.TestCase):
+    def test_two_line_mode_assembles_top_and_bottom_without_reference_label(self):
+        class Reader:
+            def __init__(self):
+                self.calls = 0
+
+            def recognize(self, crop, **kwargs):
+                self.calls += 1
+                return [(None, "ABC" if self.calls == 1 else "1D23", 0.8)]
+
+        class Recognizer:
+            reader = Reader()
+
+        raw, normalized, confidence = recognize_two_line(
+            Recognizer(), np.zeros((100, 100, 3), dtype=np.uint8)
+        )
+        self.assertEqual((raw, normalized), ("ABC1D23", "ABC1D23"))
+        self.assertAlmostEqual(confidence, 0.8)
+
     def test_split_sampling_is_reproducible_and_balanced(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -40,6 +40,34 @@ Na inspeção de uma moto Mercosul da amostra, os caracteres estavam distribuíd
 em duas linhas. O OCR atual retornou apenas quatro caracteres. A separação das
 linhas e a ordem de leitura são hipóteses prioritárias para o próximo ensaio.
 
+## Ensaios seguintes na mesma amostra de validação
+
+O modo experimental `two_line` divide recortes estreitos (largura/altura até
+1,7) em duas faixas parcialmente sobrepostas, reconhece cada faixa e concatena
+as leituras de cima para baixo. Em recortes largos, usa o OCR atual. A decisão
+usa apenas a geometria da caixa, sem consultar a placa anotada. Exemplo:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.evaluate_rodosol `
+  --split validation --per-group 25 --seed 42 --crop-mode two_line `
+  --confidence 0.05 --imgsz 1280 --output-dir artifacts\rodosol-combined
+```
+
+| Configuração | Caixas corretas, IoU ≥ 0,5 | Placas completas corretas, ponta a ponta |
+| --- | ---: | ---: |
+| Original: `imgsz=1024`, `conf=0.25`, OCR atual | 69/100 | 13/100 |
+| `imgsz=1024`, `conf=0.05`, OCR atual | 75/100 | 13/100 |
+| `imgsz=1280`, `conf=0.05`, OCR atual | 82/100 | 13/100 |
+| `imgsz=1280`, `conf=0.05`, OCR em duas linhas | 82/100 | 16/100 |
+
+Com o modo de duas linhas e caixas anotadas, o OCR passou de 0/25 para 2/25
+nas motos antigas e permaneceu em 0/25 nas Mercosul. Na combinação completa,
+acertou 2/25 motos antigas e 1/25 motos Mercosul. A divisão fixa das linhas é
+apenas uma prova de conceito. O limiar menor do detector recuperou caixas nesta
+amostra, mas a taxa de falsos positivos em cenas sem placa ainda deve ser
+medida antes de alterar o aplicativo. O conjunto de teste oficial não foi usado
+para escolher essas configurações.
+
 O próximo experimento deve examinar dimensões das placas, erros de OCR e
 detecções ausentes antes de ajustar resolução, treino do detector ou reconhecedor.
 As imagens de teste oficial e os vídeos externos permanecem para avaliação

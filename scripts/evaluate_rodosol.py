@@ -6,6 +6,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import random
 from collections import defaultdict
 from pathlib import Path
@@ -86,6 +87,21 @@ def recognize_full(recognizer, crop):
     return raw, normalize_plate_text(raw), float(confidence)
 
 
+def recognize_two_line(recognizer, crop):
+    height, width = crop.shape[:2]
+    if width / height > 1.7:
+        return recognizer.recognize_crop(crop)
+    left, right = int(width * 0.05), max(int(width * 0.05) + 1, int(width * 0.95))
+    pieces = (
+        crop[int(height * 0.18):int(height * 0.58), left:right],
+        crop[int(height * 0.50):int(height * 0.95), left:right],
+    )
+    readings = [recognize_full(recognizer, piece) for piece in pieces]
+    raw = "".join(item[0] for item in readings)
+    confidence = math.prod(item[2] for item in readings) ** 0.5
+    return raw, normalize_plate_text(raw), confidence
+
+
 def evaluate(entries, recognizer, split: str, min_iou: float, crop_mode: str):
     rows = []
     for group, image_path in entries:
@@ -129,10 +145,12 @@ def evaluate(entries, recognizer, split: str, min_iou: float, crop_mode: str):
             if box is not None:
                 x1, y1, x2, y2 = box
                 crop = image_rgb[y1:y2, x1:x2]
-                raw, normalized, confidence = (
-                    recognize_full(recognizer, crop) if crop_mode == "full"
-                    else recognizer.recognize_crop(crop)
-                )
+                if crop_mode == "full":
+                    raw, normalized, confidence = recognize_full(recognizer, crop)
+                elif crop_mode == "two_line":
+                    raw, normalized, confidence = recognize_two_line(recognizer, crop)
+                else:
+                    raw, normalized, confidence = recognizer.recognize_crop(crop)
             rows.append({
                 **base, "crop_source": source, "raw_text": raw,
                 "normalized_text": normalized, "ocr_confidence": round(confidence, 6),
@@ -166,13 +184,17 @@ def main():
     parser.add_argument("--per-group", type=int, default=10, help="Sample size in each of the four groups; 0 means all images.")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--min-iou", type=float, default=0.5)
-    parser.add_argument("--crop-mode", choices=("current", "full"), default="current")
+    parser.add_argument("--imgsz", type=int, default=1024)
+    parser.add_argument("--confidence", type=float, default=0.25)
+    parser.add_argument("--crop-mode", choices=("current", "full", "two_line"), default="current")
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/rodosol-pilot"))
     args = parser.parse_args()
-    if args.per_group < 0 or not 0 < args.min_iou <= 1:
-        parser.error("--per-group must be nonnegative and --min-iou must be within (0, 1]")
+    if args.per_group < 0 or not 0 < args.min_iou <= 1 or not 0 < args.confidence <= 1 or args.imgsz <= 0:
+        parser.error("Invalid sample size, IoU, confidence, or image size")
     entries = load_entries(args.dataset, args.split, args.per_group or None, args.seed)
     recognizer = load_default_recognizer()
+    recognizer.imgsz = args.imgsz
+    recognizer.confidence = args.confidence
     rows = evaluate(entries, recognizer, args.split, args.min_iou, args.crop_mode)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     with (args.output_dir / "details.csv").open("w", encoding="utf-8", newline="") as output:
@@ -184,6 +206,7 @@ def main():
     (args.output_dir / "summary.json").write_text(
         json.dumps({"split": args.split, "seed": args.seed, "per_group": args.per_group,
                     "min_iou": args.min_iou, "crop_mode": args.crop_mode,
+                    "imgsz": args.imgsz, "confidence": args.confidence,
                     "model_sha256": model_sha256,
                     "results": summary}, indent=2), encoding="utf-8"
     )
