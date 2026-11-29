@@ -56,10 +56,38 @@ Treino inicial com os pesos do projeto. `batch=8` é ponto de partida e pode
 ser reduzido se a GPU do Colab ficar sem memória. Guarde a saída completa com
 versão da biblioteca, parâmetros e gráficos.
 
+Antes de iniciar um **novo** treino, registre o callback abaixo. Ele copia
+`last.pt` e `best.pt` para o Drive ao fim de cada época. O treino que já estiver
+executando não recebe callbacks adicionados depois do início. A cópia usa um
+arquivo temporário para não substituir um checkpoint íntegro por uma cópia
+incompleta. Confirme no Drive que `last.pt` apareceu após a primeira época.
+
+```python
+from pathlib import Path
+from shutil import copy2
+
+backup_dir = Path('/content/drive/MyDrive/ALPR/rodosol-initial/weights')
+backup_dir.mkdir(parents=True, exist_ok=True)
+
+def backup_checkpoint(trainer):
+    for source in (trainer.last, trainer.best):
+        if not source.exists():
+            continue
+        destination = backup_dir / source.name
+        temporary = backup_dir / f'{source.name}.part'
+        try:
+            copy2(source, temporary)
+            temporary.replace(destination)
+            print(f'Checkpoint no Drive: {destination}')
+        except OSError as exc:
+            print(f'Falha ao copiar {source.name} para o Drive: {exc}')
+```
+
 ```python
 from ultralytics import YOLO
 
 model = YOLO('/content/alpr/backend/weights/weights_best.pt')
+model.add_callback('on_model_save', backup_checkpoint)
 result = model.train(
     data=str(dataset / 'data.yaml'),
     epochs=30,
@@ -73,11 +101,30 @@ result = model.train(
 )
 ```
 
+Se a sessão cair, refaça a preparação até gerar o `data.yaml` no novo runtime.
+Depois execute a célula do callback acima e retome do último checkpoint:
+
+```python
+from ultralytics import YOLO
+
+checkpoint = backup_dir / 'last.pt'
+assert checkpoint.exists(), f'Checkpoint ausente: {checkpoint}'
+model = YOLO(str(checkpoint))
+model.add_callback('on_model_save', backup_checkpoint)
+result = model.train(resume=True, data=str(dataset / 'data.yaml'), device=0)
+```
+
+`resume=True` restaura a época, o otimizador e a programação da taxa de
+aprendizado; carregar apenas `best.pt` inicia outro treino. O checkpoint só
+existe depois da primeira época concluída.
+
 ```python
 from shutil import copytree
 copytree('/content/runs/rodosol-initial',
          '/content/drive/MyDrive/ALPR/rodosol-initial', dirs_exist_ok=True)
 ```
+
+Ao terminar, essa última célula preserva também métricas, parâmetros e gráficos.
 
 Compare o modelo original e o novo na mesma validação e no mesmo limiar de
 detecção, com resultados separados por carro/moto e placa antiga/Mercosul.
