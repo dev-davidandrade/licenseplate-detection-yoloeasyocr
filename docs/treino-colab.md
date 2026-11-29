@@ -52,6 +52,12 @@ from scripts.prepare_rodosol_yolo import prepare
 print(prepare(dataset))
 ```
 
+## Treino novo
+
+Execute as duas células seguintes nesta ordem: callback de backup e treino.
+Não execute a célula de retomada da seção seguinte se o treino novo ainda
+estiver rodando ou já tiver terminado.
+
 Treino inicial com os pesos do projeto. `batch=8` é ponto de partida e pode
 ser reduzido se a GPU do Colab ficar sem memória. Guarde a saída completa com
 versão da biblioteca, parâmetros e gráficos.
@@ -101,8 +107,11 @@ result = model.train(
 )
 ```
 
-Se a sessão cair, refaça a preparação até gerar o `data.yaml` no novo runtime.
-Depois execute a célula do callback acima e retome do último checkpoint:
+## Somente se a sessão cair durante o treino
+
+Se o treino parar antes de completar as 30 épocas, refaça a preparação até
+gerar o `data.yaml` no novo runtime. Execute novamente a célula do callback
+acima, mas **não** execute a célula de treino novo. Em vez dela, execute esta:
 
 ```python
 from ultralytics import YOLO
@@ -118,13 +127,22 @@ result = model.train(resume=True, data=str(dataset / 'data.yaml'), device=0)
 aprendizado; carregar apenas `best.pt` inicia outro treino. O checkpoint só
 existe depois da primeira época concluída.
 
+## Depois que o treino terminar
+
+Execute a célula seguinte após o treino novo **ou** o retomado terminar. Ela
+copia para o Drive os gráficos, parâmetros e métricas que o callback não copia.
+Os pesos já devem estar no Drive desde a primeira época; confira a pasta
+`MyDrive/ALPR/rodosol-initial/weights`.
+
 ```python
+from pathlib import Path
 from shutil import copytree
-copytree('/content/runs/rodosol-initial',
-         '/content/drive/MyDrive/ALPR/rodosol-initial', dirs_exist_ok=True)
+
+run_dir = Path(model.trainer.save_dir)
+copytree(run_dir, backup_dir.parent, dirs_exist_ok=True)
 ```
 
-Ao terminar, essa última célula preserva também métricas, parâmetros e gráficos.
+O texto abaixo descreve as etapas da pesquisa; não são células de código.
 
 Compare o modelo original e o novo na mesma validação e no mesmo limiar de
 detecção, com resultados separados por carro/moto e placa antiga/Mercosul.
