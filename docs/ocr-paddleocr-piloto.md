@@ -66,3 +66,30 @@ atual de `scripts.evaluate_rodosol`. O avaliador grava leituras por imagem,
 acertos por grupo e tempo por recorte. Pesos, recortes e saídas ficam fora do
 Git. Documentação do modelo e da API:
 https://www.paddleocr.ai/latest/en/version3.x/module_usage/text_recognition.html
+
+## Ensaio no vídeo próprio
+
+O reconhecedor foi aplicado às caixas exportadas pelos dois detectores no
+mesmo vídeo 1080p, amostrado a 2 FPS. O script
+`scripts/evaluate_video_paddleocr.py` lê os quadros e caixas do CSV de
+detecções, usa os mesmos recortes em faixas do ensaio acima e grava as leituras
+em `artifacts/`.
+
+| Detector | Caixas | Texto não vazio | Formato brasileiro válido |
+| --- | ---: | ---: | ---: |
+| Original | 83 | 31 | 1 |
+| Treinado no RodoSol | 53 | 35 | 5 |
+
+Inspecionamos os seis recortes que produziram formato válido. As placas
+ocupam apenas cerca de 50 a 65 pixels de largura no vídeo original; os
+caracteres estão borrados e não foi possível confirmar a transcrição com
+segurança. Duas leituras do mesmo carro em quadros próximos inclusive
+discordam. O validador também corrige caracteres pelo padrão da placa, o que
+pode transformar uma leitura errada numa sequência formalmente válida.
+Portanto, **0 acertos foram comprovados** nesse vídeo; isso não significa que
+as seis leituras estejam erradas. Esses números não medem acurácia de OCR.
+
+Para medir desempenho externo, precisamos de quadros com placa legível e
+texto revisado, idealmente de uma câmera posicionada mais perto do ponto de
+passagem. A revisão humana será necessária para estabelecer a referência;
+podemos fazer a triagem e apresentar apenas os casos ambíguos para você.

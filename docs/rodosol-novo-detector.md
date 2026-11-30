@@ -79,3 +79,12 @@ aproximadamente 55 ms por quadro amostrado nos dois casos. O vídeo não possui
 rótulos revisados, então mais ou menos caixas não significam maior precisão.
 É preciso inspecionar as detecções e anotar uma amostra antes de calcular
 verdadeiros positivos, falsos positivos ou taxa de leitura nesse cenário.
+
+Uma inspeção dos quadros em que apenas um dos modelos marcou caixas revelou
+um padrão importante: 54 das 61 caixas exclusivas do detector original ficam
+na faixa superior (`y2 < 200`), sobre a parede com padrão quadriculado. Na
+montagem visual, elas são majoritariamente falsos positivos. O detector novo
+também confunde letras do anúncio à direita com placas: 16 de suas 33 caixas
+exclusivas ficam em `x1 > 1700`. Há placas reais entre as detecções exclusivas
+de ambos. Esses números descrevem a posição das caixas, não uma contagem
+formal de erros; para esta última, precisamos rotular quadros.
