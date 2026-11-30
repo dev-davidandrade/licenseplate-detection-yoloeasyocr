@@ -1,0 +1,68 @@
+# Piloto de OCR alternativo no RodoSol-ALPR
+
+O detector treinado no RodoSol localizou 7.988/8.000 placas do teste oficial,
+mas o pipeline com EasyOCR leu apenas 1.528/8.000 placas completas. Por isso,
+o próximo experimento isola o reconhecimento de caracteres. **As configurações
+de OCR foram examinadas apenas na validação**, sem usar o teste para selecionar
+parâmetros.
+
+Foi avaliado o reconhecedor de linhas `PP-OCRv5_mobile_rec` do PaddleOCR 3.5.0,
+em CPU, sem retreinamento. O recorte de uma linha remove 25% do topo e 5% das
+laterais. Recortes com largura/altura até 1,7 são separados em duas faixas,
+com as leituras concatenadas de cima para baixo. A decisão usa apenas a
+geometria do recorte, sem consultar o grupo anotado. O texto passa pela mesma
+normalização estrutural de placas brasileiras usada no EasyOCR.
+
+## Validação exploratória, 100 imagens por grupo
+
+As 400 imagens foram amostradas com semente 42. Acerto significa coincidência
+exata do texto normalizado com a placa anotada. A comparação principal usa as
+caixas produzidas pelo novo YOLO nas mesmas imagens.
+
+| Grupo | EasyOCR, duas linhas | PaddleOCR, caixas do YOLO |
+| --- | ---: | ---: |
+| Carros, padrão antigo | 63/100 | 88/100 |
+| Carros, Mercosul | 31/100 | 83/100 |
+| Motos, padrão antigo | 4/100 | 56/100 |
+| Motos, Mercosul | 0/100 | 35/100 |
+| **Total** | **98/400 (24,5%)** | **262/400 (65,5%)** |
+
+Em caixas anotadas, PaddleOCR acertou 260/400 e EasyOCR 99/400. PaddleOCR
+levou em média 0,056 s por recorte detectado nesta máquina; o valor inclui as
+duas inferências em recortes estreitos, mas não inclui YOLO, leitura do vídeo ou
+interface. Medições de tempo feitas com cargas concorrentes não representam
+latência garantida de produção.
+
+O resultado sugere que trocar o reconhecedor tem mais potencial imediato que
+novo treinamento do detector. Ainda é necessário avaliar mais imagens de
+validação, inspecionar erros e medir o pipeline em vídeos com rótulos revisados.
+O site continua usando EasyOCR até que uma integração opcional e a avaliação
+externa sejam verificadas.
+
+## Reproduzir o experimento
+
+O PaddleOCR fica em um ambiente separado, dentro de `artifacts/`, para não
+alterar as dependências da aplicação:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.evaluate_rodosol `
+  --split validation --per-group 100 --seed 42 --crop-mode two_line `
+  --imgsz 1024 --confidence 0.25 `
+  --weights artifacts\models\rodosol-best.pt `
+  --output-dir artifacts\rodosol-new-two-line-400
+
+.\.venv\Scripts\python.exe -m venv artifacts\paddle-env
+uv pip install --python artifacts\paddle-env\Scripts\python.exe `
+  paddleocr==3.5.0 paddlepaddle==3.2.0 opencv-python==5.1.0.95
+artifacts\paddle-env\Scripts\python.exe -m scripts.evaluate_paddleocr `
+  --per-group 100 --seed 42 `
+  --detector-details artifacts\rodosol-new-two-line-400\details.csv `
+  --output-dir artifacts\paddleocr-detector-validation-400
+```
+
+O modelo público de reconhecimento é baixado na primeira execução. O arquivo
+`details.csv` do YOLO precisa ter a coluna `detected_box`, produzida pela versão
+atual de `scripts.evaluate_rodosol`. O avaliador grava leituras por imagem,
+acertos por grupo e tempo por recorte. Pesos, recortes e saídas ficam fora do
+Git. Documentação do modelo e da API:
+https://www.paddleocr.ai/latest/en/version3.x/module_usage/text_recognition.html

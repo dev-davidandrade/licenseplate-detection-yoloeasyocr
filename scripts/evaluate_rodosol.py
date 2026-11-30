@@ -20,7 +20,7 @@ from backend.services.recognition import DEFAULT_WEIGHTS, load_default_recognize
 GROUPS = ("cars-br", "cars-me", "motorcycles-br", "motorcycles-me")
 SPLITS = ("training", "validation", "testing")
 FIELDS = (
-    "split", "group", "image", "expected", "ground_truth_box", "detected",
+    "split", "group", "image", "expected", "ground_truth_box", "detected_box", "detected",
     "matched", "overlap", "detector_confidence", "crop_source", "raw_text",
     "normalized_text", "ocr_confidence", "exact", "normalized_exact",
 )
@@ -127,6 +127,7 @@ def evaluate(entries, recognizer, split: str, min_iou: float, crop_mode: str):
         base = {
             "split": split, "group": group, "image": str(image_path),
             "expected": expected, "ground_truth_box": json.dumps(truth_box),
+            "detected_box": json.dumps(tuple(map(int, best_box.xyxy[0]))) if best_box is not None else "",
             "detected": best_box is not None, "matched": overlap >= min_iou,
             "overlap": round(overlap, 6),
             "detector_confidence": round(float(best_box.conf[0]), 6) if best_box is not None else 0.0,

@@ -32,20 +32,28 @@ caixa de maior confiança e considera correspondência com IoU >= 0,5. Uma
 leitura ponta a ponta é correta quando o texto normalizado dessa caixa coincide
 com a anotação; detecção incorreta conta como erro.
 
-| Grupo | Imagens | Caixas correspondentes | Placas completas, ponta a ponta |
-| --- | ---: | ---: | ---: |
-| Carros, padrão antigo | 2.001 | 2.000 | 1.176 |
-| Carros, Mercosul | 1.999 | 1.997 | 352 |
-| Motos, padrão antigo | 2.000 | 2.000 | 0 |
-| Motos, Mercosul | 2.000 | 1.991 | 0 |
-| **Total** | **8.000** | **7.988 (99,85%)** | **1.528 (19,10%)** |
+O detector original foi avaliado depois com os mesmos parâmetros e nas mesmas
+imagens, sem alterar a configuração escolhida. Os acertos de caixa e texto
+completo são:
+
+| Grupo | Imagens | Caixas: original | Caixas: novo | Placas completas: original | Placas completas: novo |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Carros, padrão antigo | 2.001 | 1.983 | 2.000 | 1.082 | 1.176 |
+| Carros, Mercosul | 1.999 | 1.891 | 1.997 | 221 | 352 |
+| Motos, padrão antigo | 2.000 | 1.066 | 2.000 | 0 | 0 |
+| Motos, Mercosul | 2.000 | 865 | 1.991 | 0 | 0 |
+| **Total** | **8.000** | **5.805 (72,56%)** | **7.988 (99,85%)** | **1.303 (16,29%)** | **1.528 (19,10%)** |
 
 O detector localiza quase todas as placas nesse conjunto, mas o OCR atual
 limita a leitura completa, especialmente em motos. O resultado no RodoSol não
 estabelece desempenho em câmera de portão; os vídeos próprios são uma avaliação
-externa, com cenário, distância e iluminação diferentes. A comparação completa
-com o detector original no teste ainda não foi feita; a comparação direta acima
-usa somente o piloto de validação.
+externa, com cenário, distância e iluminação diferentes.
+
+Na comparação pareada das 8.000 imagens, todas as 5.805 caixas corretas do
+detector antigo também foram corretas no novo; o novo acrescentou 2.183 caixas
+corretas e ambos erraram 12. Já no texto completo, houve 389 acertos exclusivos
+do novo e 164 exclusivos do antigo. Isso mostra que alterar a caixa pode mudar
+o recorte e a leitura de OCR mesmo quando ambos localizam a placa.
 
 ## Reproduzir localmente
 
