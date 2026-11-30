@@ -110,9 +110,9 @@ seus parâmetros alterados entre as duas execuções desta comparação.
 | Treinado no RodoSol | 78 | 58 | 41 |
 
 Cada detector produziu texto com formato válido em 40 quadros. Há 35 quadros
-em comum; em 31 deles, os textos normalizados são idênticos. A inspeção de
-oito recortes do detector novo encontrou placas visivelmente legíveis e
-também falsos positivos, inclusive em imagem borrada fora dos veículos.
+em comum; em 31 deles, os textos normalizados são idênticos. A inspeção
+inicial de oito recortes sem contexto sugeriu falsos positivos, mas a
+revisão com o veículo visível mostrou que dois deles eram placas reais.
 Outro veículo recebeu leituras diferentes em quadros próximos. Por isso,
 **41 sequências válidas não são 41 placas corretas** nem uma taxa de acerto.
 
@@ -121,3 +121,21 @@ ser o cenário externo de trabalho. O próximo passo é revisar uma amostra de
 quadros e criar rótulos de referência para medir acerto de caixa, leitura
 exata por quadro e leitura por passagem de veículo. A iluminação de uma
 câmera sobre o portão, inclusive infravermelho, continua sem teste.
+
+### Revisão manual piloto das leituras válidas
+
+Agrupamos as 41 sequências com formato válido em 32 passagens candidatas,
+usando proximidade temporal e inspeção do veículo. O texto foi conferido
+visualmente em 31 passagens; uma placa de motocicleta permanece ambígua.
+Em 29 das 31 passagens revisadas houve ao menos uma leitura exata. Entre as
+40 leituras com formato válido dessas passagens, 34 coincidiram com o texto
+revisado. As seis leituras erradas pertencem a três passagens; numa delas,
+quadros posteriores produziram uma leitura correta. Dois veículos aparecem
+no mesmo quadro e foram contados separadamente.
+
+**Esta é uma amostra selecionada a partir das saídas do OCR**, não uma
+estimativa de precisão ou revocação do sistema no vídeo inteiro. Passagens
+sem sequência válida, caixas perdidas e veículos sem detecção ainda precisam
+ser anotados. Os rótulos individuais, imagens e placas ficam apenas em
+`artifacts/video-own/review-near/`, fora do Git, para preservar os dados
+do vídeo próprio.
