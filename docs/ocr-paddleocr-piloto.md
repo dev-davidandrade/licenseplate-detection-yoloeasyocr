@@ -126,7 +126,9 @@ câmera sobre o portão, inclusive infravermelho, continua sem teste.
 
 Agrupamos as 41 sequências com formato válido em 32 passagens candidatas,
 usando proximidade temporal e inspeção do veículo. O texto foi conferido
-visualmente em 31 passagens; uma placa de motocicleta permanece ambígua.
+visualmente em 31 passagens; a placa de uma motocicleta foi classificada
+como ilegível após revisão com o usuário. Uma hipótese visual foi preservada
+apenas como observação, sem servir de rótulo de referência.
 Em 29 das 31 passagens revisadas houve ao menos uma leitura exata. Entre as
 40 leituras com formato válido dessas passagens, 34 coincidiram com o texto
 revisado. As seis leituras erradas pertencem a três passagens; numa delas,
