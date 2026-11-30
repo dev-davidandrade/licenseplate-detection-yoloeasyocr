@@ -187,12 +187,20 @@ def main():
     parser.add_argument("--imgsz", type=int, default=1024)
     parser.add_argument("--confidence", type=float, default=0.25)
     parser.add_argument("--crop-mode", choices=("current", "full", "two_line"), default="current")
+    parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS,
+                        help="Detector checkpoint; defaults to the original project weights")
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/rodosol-pilot"))
     args = parser.parse_args()
     if args.per_group < 0 or not 0 < args.min_iou <= 1 or not 0 < args.confidence <= 1 or args.imgsz <= 0:
         parser.error("Invalid sample size, IoU, confidence, or image size")
     entries = load_entries(args.dataset, args.split, args.per_group or None, args.seed)
+    if not args.weights.is_file():
+        parser.error(f"Weights not found: {args.weights}")
     recognizer = load_default_recognizer()
+    if args.weights.resolve() != DEFAULT_WEIGHTS.resolve():
+        from ultralytics import YOLO
+
+        recognizer.detector = YOLO(str(args.weights))
     recognizer.imgsz = args.imgsz
     recognizer.confidence = args.confidence
     rows = evaluate(entries, recognizer, args.split, args.min_iou, args.crop_mode)
@@ -202,11 +210,12 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     summary = summarize(rows)
-    model_sha256 = hashlib.sha256(DEFAULT_WEIGHTS.read_bytes()).hexdigest()
+    model_sha256 = hashlib.sha256(args.weights.read_bytes()).hexdigest()
     (args.output_dir / "summary.json").write_text(
         json.dumps({"split": args.split, "seed": args.seed, "per_group": args.per_group,
                     "min_iou": args.min_iou, "crop_mode": args.crop_mode,
                     "imgsz": args.imgsz, "confidence": args.confidence,
+                    "weights": str(args.weights),
                     "model_sha256": model_sha256,
                     "results": summary}, indent=2), encoding="utf-8"
     )
