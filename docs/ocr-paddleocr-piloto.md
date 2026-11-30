@@ -67,7 +67,7 @@ acertos por grupo e tempo por recorte. Pesos, recortes e saídas ficam fora do
 Git. Documentação do modelo e da API:
 https://www.paddleocr.ai/latest/en/version3.x/module_usage/text_recognition.html
 
-## Ensaio no vídeo próprio
+## Ensaio histórico no vídeo distante
 
 O reconhecedor foi aplicado às caixas exportadas pelos dois detectores no
 mesmo vídeo 1080p, amostrado a 2 FPS. O script
@@ -93,3 +93,31 @@ Para medir desempenho externo, precisamos de quadros com placa legível e
 texto revisado, idealmente de uma câmera posicionada mais perto do ponto de
 passagem. A revisão humana será necessária para estabelecer a referência;
 podemos fazer a triagem e apresentar apenas os casos ambíguos para você.
+
+Por decisão de escopo, esse vídeo alto e distante deixa de orientar o
+desenvolvimento. Os próximos ensaios externos usarão o vídeo gravado mais
+perto dos veículos e, futuramente, uma câmera próxima à entrada.
+
+## Ensaio no vídeo próximo dos veículos
+
+Aplicamos o mesmo `PP-OCRv5_mobile_rec` aos recortes dos dois detectores no
+vídeo escolhido, amostrado a 1 FPS e `imgsz=1024`. Nenhum dos sistemas teve
+seus parâmetros alterados entre as duas execuções desta comparação.
+
+| Detector | Caixas | Texto não vazio | Formato brasileiro válido |
+| --- | ---: | ---: | ---: |
+| Original | 118 | 85 | 41 |
+| Treinado no RodoSol | 78 | 58 | 41 |
+
+Cada detector produziu texto com formato válido em 40 quadros. Há 35 quadros
+em comum; em 31 deles, os textos normalizados são idênticos. A inspeção de
+oito recortes do detector novo encontrou placas visivelmente legíveis e
+também falsos positivos, inclusive em imagem borrada fora dos veículos.
+Outro veículo recebeu leituras diferentes em quadros próximos. Por isso,
+**41 sequências válidas não são 41 placas corretas** nem uma taxa de acerto.
+
+Esse vídeo oferece recortes maiores que o vídeo alto e distante e passa a
+ser o cenário externo de trabalho. O próximo passo é revisar uma amostra de
+quadros e criar rótulos de referência para medir acerto de caixa, leitura
+exata por quadro e leitura por passagem de veículo. A iluminação de uma
+câmera sobre o portão, inclusive infravermelho, continua sem teste.

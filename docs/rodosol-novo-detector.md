@@ -69,7 +69,7 @@ o recorte e a leitura de OCR mesmo quando ambos localizam a placa.
 `summary.json` guarda as contagens e o hash do checkpoint. Ambos permanecem
 fora do Git com os pesos e o dataset.
 
-## Triagem externa em vídeo próprio
+## Triagem histórica: câmera alta e distante
 
 No vídeo `VID_20261017_104616.mp4` (1920x1080, cerca de 206 s), foram
 amostrados 413 quadros a 2 FPS com `imgsz=1024`, confiança 0,25 e OCR
@@ -88,3 +88,24 @@ também confunde letras do anúncio à direita com placas: 16 de suas 33 caixas
 exclusivas ficam em `x1 > 1700`. Há placas reais entre as detecções exclusivas
 de ambos. Esses números descrevem a posição das caixas, não uma contagem
 formal de erros; para esta última, precisamos rotular quadros.
+
+Esse vídeo distante não será usado como cenário principal dos próximos
+experimentos. A referência externa passa a ser o vídeo mais próximo dos
+veículos, `Vid 20261017 103632_square.mp4`. Ele ainda não reproduz a câmera
+instalada sobre um portão, sua iluminação ou operação noturna; esses cenários
+precisarão de registros próprios para avaliação.
+
+## Vídeo próximo dos veículos: cenário externo escolhido
+
+No `Vid 20261017 103632_square.mp4` (1440x2560, 10 FPS, cerca de cinco
+minutos), os dois detectores foram executados novamente com os mesmos
+parâmetros: 301 quadros a 1 FPS, `imgsz=1024`, confiança 0,25 e sem OCR na
+etapa de detecção. O detector original gerou 118 caixas em 97 quadros; o
+treinado no RodoSol gerou 78 caixas em 71 quadros. A largura mediana das
+caixas do detector novo foi de 89 pixels. O processamento nessa orientação
+vertical não reproduz uma câmera horizontal de portão.
+
+As quantidades de caixas não medem acerto. O OCR experimental e a inspeção
+visual dos recortes são relatados em `docs/ocr-paddleocr-piloto.md`. Para
+comparar os detectores nesse vídeo com precisão, falta anotar quais veículos
+e placas aparecem nos quadros amostrados e quais caixas correspondem a eles.
