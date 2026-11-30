@@ -60,3 +60,14 @@ usa somente o piloto de validação.
 `artifacts/rodosol-new-test/details.csv` guarda as leituras individuais e
 `summary.json` guarda as contagens e o hash do checkpoint. Ambos permanecem
 fora do Git com os pesos e o dataset.
+
+## Triagem externa em vídeo próprio
+
+No vídeo `VID_20261017_104616.mp4` (1920x1080, cerca de 206 s), foram
+amostrados 413 quadros a 2 FPS com `imgsz=1024`, confiança 0,25 e OCR
+desativado. O detector novo marcou 53 caixas em 51 quadros; o original marcou
+83 caixas em 73 quadros. O tempo médio de detecção relatado pelo script foi
+aproximadamente 55 ms por quadro amostrado nos dois casos. O vídeo não possui
+rótulos revisados, então mais ou menos caixas não significam maior precisão.
+É preciso inspecionar as detecções e anotar uma amostra antes de calcular
+verdadeiros positivos, falsos positivos ou taxa de leitura nesse cenário.
