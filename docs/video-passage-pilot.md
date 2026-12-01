@@ -66,3 +66,7 @@ de detecção e OCR:
 O manifesto associa cada veículo aos quadros revisados; limites horizontais
 separam dois veículos presentes no mesmo quadro. O avaliador valida rótulos,
 verifica o alinhamento dos CSVs e gera apenas contagens agregadas.
+
+A comparação entre regras concretas de escolha de leitura e confirmação está
+em [selecao-temporal-piloto.md](selecao-temporal-piloto.md). A contagem “algum
+quadro exato” acima é apenas um limite superior retrospectivo.
