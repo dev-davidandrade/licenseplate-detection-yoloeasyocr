@@ -141,3 +141,8 @@ sem sequência válida, caixas perdidas e veículos sem detecção ainda precisa
 ser anotados. Os rótulos individuais, imagens e placas ficam apenas em
 `artifacts/video-own/review-near/`, fora do Git, para preservar os dados
 do vídeo próprio.
+
+A triagem posterior de todos os quadros amostrados identificou também uma
+placa detectada com texto inválido e uma placa de caminhão perdida pelo
+detector novo. O protocolo e as contagens por passagem estão em
+`docs/video-passage-pilot.md`.
